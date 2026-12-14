@@ -424,6 +424,30 @@ $("settings-button").addEventListener("click", () => {
 $("settings").addEventListener("close", () => $("password-form").reset());
 $("settings-close").addEventListener("click", () => $("settings").close());
 
+$("clear-button").addEventListener("click", () => {
+  $("confirm-clear").showModal();
+  $("clear-no").focus();
+});
+
+$("clear-no").addEventListener("click", () => $("confirm-clear").close());
+
+$("clear-yes").addEventListener("click", async () => {
+  $("confirm-clear").close();
+  $("chat-error").textContent = "";
+  try {
+    chat = await call("clear_chat");
+    editing = null;
+    replyTo = null;
+    $("text").value = "";
+    resizeText();
+    updateContext();
+    render(false);
+    $("text").focus();
+  } catch (error) {
+    $("chat-error").textContent = String(error);
+  }
+});
+
 function submitSettings(form, done, action) {
   const button = form.querySelector('button[type="submit"]');
   form.addEventListener("submit", async (event) => {

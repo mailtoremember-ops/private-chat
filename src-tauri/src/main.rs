@@ -81,6 +81,11 @@ fn delete_message(state: tauri::State<'_, AppState>, id: u64) -> Result<ChatView
 }
 
 #[tauri::command]
+fn clear_chat(state: tauri::State<'_, AppState>) -> Result<ChatView, String> {
+    state.change(|vault| vault.clear())
+}
+
+#[tauri::command]
 fn set_profile(
     state: tauri::State<'_, AppState>,
     names: [String; 2],
@@ -138,6 +143,7 @@ fn main() {
             send_message,
             edit_message,
             delete_message,
+            clear_chat,
             set_profile,
             change_password
         ])

@@ -175,3 +175,18 @@ fn a_one_character_password_is_allowed() {
     Vault::create_with(&dir.file(), "1", names(), fast()).unwrap();
     assert!(Vault::open(&dir.file(), "1").is_ok());
 }
+
+#[test]
+fn chat_can_be_cleared() {
+    let dir = TempDir::new("clear");
+    let mut vault = new_vault(&dir);
+    vault.send(0, "א", None).unwrap();
+    vault.send(1, "ב", Some(1)).unwrap();
+    vault.clear().unwrap();
+    vault.send(0, "ג", None).unwrap();
+
+    let vault = Vault::open(&dir.file(), PASSWORD).unwrap();
+    assert_eq!(vault.chat().messages.len(), 1);
+    assert_eq!(vault.chat().messages[0].id, 3);
+    assert_eq!(vault.chat().names, names());
+}

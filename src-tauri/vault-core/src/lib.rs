@@ -248,6 +248,18 @@ impl Vault {
         })
     }
 
+    /// Removes every message for good. Names, colors and password stay.
+    /// Ids keep counting, so an id is never reused.
+    pub fn clear(&mut self) -> Result<(), Error> {
+        self.change(|chat| {
+            for message in &mut chat.messages {
+                message.text.zeroize();
+            }
+            chat.messages.clear();
+            Ok(())
+        })
+    }
+
     pub fn set_profile(&mut self, names: [String; 2], colors: [u8; 2]) -> Result<(), Error> {
         let names = clean_names(names)?;
         if colors.iter().any(|&c| c >= COLOR_COUNT) || colors[0] == colors[1] {

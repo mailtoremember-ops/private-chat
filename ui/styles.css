@@ -71,6 +71,7 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 .tool { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; background: transparent; color: var(--muted); }
 .tool:hover { background: #f0f0ee; color: var(--ink); }
 .tool svg { width: 20px; height: 20px; }
+.tool-danger:hover { background: #fbeceb; color: var(--danger); }
 
 /* Icons share one thin line style. */
 .tool svg, .icon svg, #send svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
