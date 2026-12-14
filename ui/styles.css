@@ -66,15 +66,24 @@ input[type="text"], input[type="password"], textarea {
 .warning { padding: 10px 12px; background: #fff4d6; border: 1px solid #e3b341; border-radius: 8px; }
 
 #chat { height: 100vh; display: flex; flex-direction: column; background: #fff; }
-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
-#writers { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
-.writer { padding: 5px 20px; border: 2px solid; background: #fff; font-weight: 700; }
-.writer[data-sender="0"] { border-color: var(--color-0); color: var(--color-0); }
-.writer[data-sender="1"] { border-color: var(--color-1); color: var(--color-1); }
+header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px 8px 16px; border-bottom: 1px solid #ececea; }
+.tools { display: flex; gap: 2px; }
+.tool { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; background: transparent; color: var(--muted); }
+.tool:hover { background: #f0f0ee; color: var(--ink); }
+.tool svg { width: 20px; height: 20px; }
+
+/* Icons share one thin line style. */
+.tool svg, .icon svg, #send svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Segmented control: one pill, the active half is filled with its color. */
+#writers { align-self: flex-start; display: inline-flex; gap: 2px; margin: 10px 16px 0; padding: 3px; border: 1px solid #dedede; border-radius: 999px; background: #f6f6f4; }
+.writer { padding: 4px 18px; border: 0; border-radius: 999px; background: transparent; font-weight: 700; }
+.writer[data-sender="0"] { color: var(--color-0); }
+.writer[data-sender="1"] { color: var(--color-1); }
 .writer[data-sender="0"][aria-pressed="true"] { background: var(--color-0); color: #fff; }
 .writer[data-sender="1"][aria-pressed="true"] { background: var(--color-1); color: #fff; }
 
-main { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+main { flex: 1; overflow-x: hidden; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .empty { margin: auto; color: var(--muted); }
 
 /* RTL: flex-start is the right side, flex-end is the left side. */
@@ -84,7 +93,10 @@ main { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: 
 .name { font-size: .85rem; font-weight: 700; margin-bottom: 2px; }
 .sender-0 .name { color: var(--color-0); }
 .sender-1 .name { color: var(--color-1); }
-.bubble { padding: 8px 12px; border-radius: 12px; max-width: 100%; }
+.bubble { position: relative; padding: 8px 12px; border-radius: 16px; max-width: 100%; }
+/* Small corner on the sender's side, as in classic messengers. */
+.sender-0 .bubble { border-start-start-radius: 4px; }
+.sender-1 .bubble { border-start-end-radius: 4px; }
 .sender-0 .bubble { background: var(--bubble-0); }
 .sender-1 .bubble { background: var(--bubble-1); }
 .message.flash .bubble { outline: 3px solid var(--writer); }
@@ -109,19 +121,29 @@ main { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: 
 .quote.of-1 { border-color: var(--color-1); }
 .quote.gone { border-color: #999; color: var(--muted); font-style: italic; cursor: default; }
 
-.meta { display: flex; align-items: center; justify-content: flex-end; gap: 2px; margin-top: 2px; }
-.edited { font-size: .75rem; color: var(--muted); margin-inline-end: 8px; }
-.icon { display: inline-flex; padding: 3px 5px; border: 0; background: transparent; color: var(--muted); }
-.icon:hover { background: rgba(255, 255, 255, .8); color: var(--ink); }
+.edited { margin-top: 2px; font-size: .75rem; color: var(--muted); text-align: end; }
+
+/* Message actions: beside the bubble, shown on hover or keyboard focus. They take no layout space. */
+.meta { position: absolute; top: 50%; transform: translateY(-50%); display: flex; padding-inline: 4px; opacity: 0; transition: opacity .12s; }
+.sender-0 .meta { inset-inline-start: 100%; }
+.sender-1 .meta { inset-inline-end: 100%; }
+.message:hover .meta, .message:focus-within .meta { opacity: 1; }
+.icon { display: inline-flex; padding: 3px 4px; border: 0; background: transparent; color: var(--muted); }
+.icon:hover { background: #f0f0ee; color: var(--ink); }
 .icon svg { width: 16px; height: 16px; }
 
-footer { border-top: 8px solid var(--writer); padding: 8px 16px 14px; display: flex; flex-direction: column; gap: 6px; }
-#writer-label { font-size: .85rem; font-weight: 700; color: var(--writer); }
+footer { border-top: 2px solid var(--writer); padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 6px; }
 #context { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; background: #f1f1ef; border-radius: 8px; padding: 4px 10px; }
 #context-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#composer { display: flex; gap: 8px; align-items: stretch; }
-#text { flex: 1; resize: none; max-height: 160px; }
-#send { background: var(--writer); }
+#composer { display: flex; gap: 8px; align-items: flex-end; }
+#text { flex: 1; resize: none; max-height: 160px; min-height: 44px; padding: 10px 16px; line-height: 1.4; border-radius: 22px; caret-color: var(--writer); }
+#text::placeholder { color: var(--writer); opacity: .7; }
+#text:focus-visible { outline: none; border-color: var(--writer); box-shadow: 0 0 0 1px var(--writer); }
+#send { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--writer); color: #fff; }
+#send:hover:not(:disabled) { filter: brightness(1.1); }
+#send svg { width: 20px; height: 20px; }
+/* The plane points toward the end of the line, which is left in RTL. */
+#send .icon-send { transform: scaleX(-1); }
 
 dialog { border: 1px solid var(--line); border-radius: 12px; padding: 20px; max-width: 320px; }
 dialog::backdrop { background: rgba(0, 0, 0, .4); }
