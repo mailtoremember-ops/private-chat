@@ -58,14 +58,17 @@
   <section id="chat" hidden>
     <header>
       <h1>שיחה פרטית</h1>
-      <div class="actions">
-        <button id="settings-button" type="button" class="plain">⚙ הגדרות</button>
-        <button id="lock-button" type="button" class="plain">נעל</button>
+      <div class="tools">
+        <button id="settings-button" type="button" class="tool" title="הגדרות" aria-label="הגדרות">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button id="lock-button" type="button" class="tool" title="נעילה" aria-label="נעילה">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
       </div>
     </header>
 
-    <div id="writers">
-      <span>מי כותב עכשיו:</span>
+    <div id="writers" role="group" aria-label="מי כותב עכשיו" title="Ctrl+Tab להחלפה">
       <button type="button" class="writer" data-sender="0" aria-pressed="true"></button>
       <button type="button" class="writer" data-sender="1" aria-pressed="false"></button>
     </div>
@@ -78,11 +81,13 @@
         <button id="context-cancel" type="button" class="plain">ביטול</button>
       </div>
       <p id="chat-error" class="error" role="alert"></p>
-      <div id="writer-label"></div>
       <form id="composer" autocomplete="off">
-        <textarea id="text" rows="2" maxlength="10000" spellcheck="false"
+        <textarea id="text" rows="1" maxlength="10000" spellcheck="false"
                   placeholder="כתבו הודעה…" title="Ctrl+Enter לשליחה" aria-label="הודעה"></textarea>
-        <button type="submit" id="send" class="primary">שלח</button>
+        <button type="submit" id="send" title="שלח (Ctrl+Enter)" aria-label="שלח">
+          <svg class="icon-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          <svg class="icon-save" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
       </form>
     </footer>
   </section>
