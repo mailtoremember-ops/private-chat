@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>שיחה פרטית</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-writer="0">
+  <!-- First run -->
+  <section id="setup" class="gate" hidden>
+    <form id="setup-form" class="card" autocomplete="off">
+      <h1>שיחה פרטית</h1>
+      <p class="lead">הגדרה ראשונה</p>
+      <label>שם ראשון (כחול, מימין)
+        <input id="name-0" type="text" maxlength="20" required autocomplete="off">
+      </label>
+      <label>שם שני (כתום, משמאל)
+        <input id="name-1" type="text" maxlength="20" required autocomplete="off">
+      </label>
+      <label>סיסמה משותפת (לפחות 8 תווים)
+        <input id="new-password" type="password" minlength="8" required autocomplete="new-password">
+      </label>
+      <label>אימות סיסמה
+        <input id="confirm-password" type="password" required autocomplete="new-password">
+      </label>
+      <div class="warning">
+        <strong>שימו לב:</strong> סיסמה שנשכחה פירושה אובדן מוחלט של השיחה. אין שום דרך לשחזר אותה.
+      </div>
+      <label class="check">
+        <input id="understood" type="checkbox" required>
+        <span>הבנו</span>
+      </label>
+      <p class="error" role="alert"></p>
+      <button type="submit" class="primary">יצירה</button>
+    </form>
+  </section>
+
+  <!-- Later runs -->
+  <section id="login" class="gate" hidden>
+    <form id="login-form" class="card" autocomplete="off">
+      <h1>שיחה פרטית</h1>
+      <label>סיסמה
+        <input id="password" type="password" required autocomplete="off">
+      </label>
+      <p class="error" role="alert"></p>
+      <button type="submit" class="primary">כניסה</button>
+    </form>
+  </section>
+
+  <section id="blocked" class="gate" hidden>
+    <div class="card">
+      <h1>שיחה פרטית</h1>
+      <p id="blocked-text"></p>
+    </div>
+  </section>
+
+  <section id="chat" hidden>
+    <header>
+      <h1>שיחה פרטית</h1>
+      <button id="lock-button" type="button" class="plain">נעל</button>
+    </header>
+
+    <div id="writers">
+      <span>מי כותב עכשיו:</span>
+      <button type="button" class="writer" data-sender="0" aria-pressed="true"></button>
+      <button type="button" class="writer" data-sender="1" aria-pressed="false"></button>
+    </div>
+
+    <main id="messages" aria-live="polite"></main>
+
+    <footer>
+      <div id="context" hidden>
+        <span id="context-text"></span>
+        <button id="context-cancel" type="button" class="plain">ביטול</button>
+      </div>
+      <p id="chat-error" class="error" role="alert"></p>
+      <div id="writer-label"></div>
+      <form id="composer" autocomplete="off">
+        <textarea id="text" rows="2" maxlength="10000" spellcheck="false"
+                  placeholder="כתבו הודעה…" aria-label="הודעה"></textarea>
+        <button type="submit" id="send" class="primary">שלח</button>
+      </form>
+    </footer>
+  </section>
+
+  <dialog id="confirm-delete">
+    <p>למחוק את ההודעה? אי אפשר לשחזר אותה.</p>
+    <div class="actions">
+      <button type="button" id="delete-yes" class="primary danger">מחק</button>
+      <button type="button" id="delete-no" class="plain">ביטול</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

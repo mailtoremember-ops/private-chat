@@ -1,0 +1,31 @@
+[package]
+name = "private-chat"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.89"
+publish = false
+
+[workspace]
+members = ["vault-core"]
+
+[build-dependencies]
+tauri-build = { version = "1.5", features = [] }
+
+[dependencies]
+tauri = { version = "1.8", features = [] }
+serde = { version = "1", features = ["derive"] }
+zeroize = "1"
+vault-core = { path = "vault-core" }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
