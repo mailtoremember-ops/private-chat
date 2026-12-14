@@ -59,7 +59,80 @@
     <header>
       <h1>שיחה פרטית</h1>
       <div class="actions">
-        <button id="settings-button" type="button" class="head-btn" aria-label="הגדרות" title="הגדרות">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
-        </button>
-        <button id="lock-button" type="button" class="head-btn" aria-label="נעילה" title="נעילה">
+        <button id="settings-button" type="button" class="plain">⚙ הגדרות</button>
+        <button id="lock-button" type="button" class="plain">נעל</button>
+      </div>
+    </header>
+
+    <div id="writers">
+      <span>מי כותב עכשיו:</span>
+      <button type="button" class="writer" data-sender="0" aria-pressed="true"></button>
+      <button type="button" class="writer" data-sender="1" aria-pressed="false"></button>
+    </div>
+
+    <main id="messages" aria-live="polite"></main>
+
+    <footer>
+      <div id="context" hidden>
+        <span id="context-text"></span>
+        <button id="context-cancel" type="button" class="plain">ביטול</button>
+      </div>
+      <p id="chat-error" class="error" role="alert"></p>
+      <div id="writer-label"></div>
+      <form id="composer" autocomplete="off">
+        <textarea id="text" rows="2" maxlength="10000" spellcheck="false"
+                  placeholder="כתבו הודעה…" title="Ctrl+Enter לשליחה" aria-label="הודעה"></textarea>
+        <button type="submit" id="send" class="primary">שלח</button>
+      </form>
+    </footer>
+  </section>
+
+  <dialog id="confirm-delete">
+    <p>למחוק את ההודעה? אי אפשר לשחזר אותה.</p>
+    <div class="actions">
+      <button type="button" id="delete-yes" class="primary danger">מחק</button>
+      <button type="button" id="delete-no" class="plain">ביטול</button>
+    </div>
+  </dialog>
+
+  <dialog id="settings">
+    <h2>הגדרות</h2>
+
+    <form id="profile-form" autocomplete="off">
+      <h3>שמות וצבעים</h3>
+      <label>שם ראשון (מימין)
+        <input id="set-name-0" type="text" maxlength="20" required autocomplete="off">
+      </label>
+      <div class="swatches" data-sender="0" role="group" aria-label="צבע ראשון"></div>
+      <label>שם שני (משמאל)
+        <input id="set-name-1" type="text" maxlength="20" required autocomplete="off">
+      </label>
+      <div class="swatches" data-sender="1" role="group" aria-label="צבע שני"></div>
+      <p class="error" role="alert"></p>
+      <p class="done" role="status"></p>
+      <button type="submit" class="primary">שמירה</button>
+    </form>
+
+    <form id="password-form" autocomplete="off">
+      <h3>החלפת סיסמה</h3>
+      <label>סיסמה נוכחית
+        <input id="current-password" type="password" required autocomplete="off">
+      </label>
+      <label>סיסמה חדשה
+        <input id="next-password" type="password" required autocomplete="new-password">
+      </label>
+      <label>אימות הסיסמה החדשה
+        <input id="next-confirm" type="password" required autocomplete="new-password">
+      </label>
+      <p class="hint">גם אחרי ההחלפה אין שחזור: סיסמה שנשכחה = השיחה אבודה.</p>
+      <p class="error" role="alert"></p>
+      <p class="done" role="status"></p>
+      <button type="submit" class="primary">החלפת סיסמה</button>
+    </form>
+
+    <button type="button" id="settings-close" class="plain">סגירה</button>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
