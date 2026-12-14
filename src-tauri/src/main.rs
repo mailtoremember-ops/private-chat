@@ -79,6 +79,26 @@ fn delete_message(state: tauri::State<'_, AppState>, id: u64) -> Result<ChatView
     state.change(|vault| vault.delete(id))
 }
 
+#[tauri::command]
+fn set_profile(
+    state: tauri::State<'_, AppState>,
+    names: [String; 2],
+    colors: [u8; 2],
+) -> Result<ChatView, String> {
+    state.change(|vault| vault.set_profile(names, colors))
+}
+
+#[tauri::command]
+async fn change_password(
+    state: tauri::State<'_, AppState>,
+    current: String,
+    new_password: String,
+) -> Result<ChatView, String> {
+    let current = Zeroizing::new(current);
+    let new_password = Zeroizing::new(new_password);
+    state.change(|vault| vault.change_password(&current, &new_password))
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -107,7 +127,9 @@ fn main() {
             touch,
             send_message,
             edit_message,
-            delete_message
+            delete_message,
+            set_profile,
+            change_password
         ])
         .run(tauri::generate_context!())
         .expect("failed to start the application");

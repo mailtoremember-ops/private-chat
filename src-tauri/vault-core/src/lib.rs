@@ -22,9 +22,10 @@ const SALT_LEN: usize = 16;
 const NONCE_LEN: usize = 24;
 const HEADER_LEN: usize = 4 + 1 + 4 * 3 + SALT_LEN + NONCE_LEN;
 
-pub const MIN_PASSWORD_CHARS: usize = 8;
 pub const MAX_NAME_CHARS: usize = 20;
 pub const MAX_MESSAGE_CHARS: usize = 10_000;
+/// Number of colors in the UI palette (`COLORS` in ui/app.js).
+pub const COLOR_COUNT: u8 = 8;
 
 #[derive(Debug)]
 pub enum Error {
@@ -90,8 +91,15 @@ pub struct Message {
 #[serde(rename_all = "camelCase")]
 pub struct Chat {
     pub names: [String; 2],
+    /// Palette index per writer. Files from version 1.0 have no such field.
+    #[serde(default = "default_colors")]
+    pub colors: [u8; 2],
     pub messages: Vec<Message>,
     next_id: u64,
+}
+
+fn default_colors() -> [u8; 2] {
+    [0, 1]
 }
 
 impl Drop for Chat {
@@ -128,19 +136,8 @@ impl Vault {
         if path.exists() {
             return Err(Error::AlreadyExists);
         }
-        if password.chars().count() < MIN_PASSWORD_CHARS {
-            return Err(Error::Invalid("הסיסמה חייבת להכיל לפחות 8 תווים"));
-        }
-        let names = names.map(|n| n.trim().to_string());
-        if names
-            .iter()
-            .any(|n| n.is_empty() || n.chars().count() > MAX_NAME_CHARS)
-        {
-            return Err(Error::Invalid("יש להזין שני שמות, עד 20 תווים כל אחד"));
-        }
-        if names[0] == names[1] {
-            return Err(Error::Invalid("שני השמות חייבים להיות שונים"));
-        }
+        check_password(password)?;
+        let names = clean_names(names)?;
 
         let mut salt = [0u8; SALT_LEN];
         getrandom::getrandom(&mut salt).map_err(|_| Error::Crypto)?;
@@ -151,6 +148,7 @@ impl Vault {
             params,
             chat: Chat {
                 names,
+                colors: default_colors(),
                 messages: Vec::new(),
                 next_id: 1,
             },
@@ -250,6 +248,39 @@ impl Vault {
         })
     }
 
+    pub fn set_profile(&mut self, names: [String; 2], colors: [u8; 2]) -> Result<(), Error> {
+        let names = clean_names(names)?;
+        if colors.iter().any(|&c| c >= COLOR_COUNT) || colors[0] == colors[1] {
+            return Err(Error::Invalid("יש לבחור שני צבעים שונים"));
+        }
+        self.change(|chat| {
+            chat.names = names;
+            chat.colors = colors;
+            Ok(())
+        })
+    }
+
+    /// Re-encrypts the file with a key from the new password and a new salt.
+    pub fn change_password(&mut self, current: &str, new: &str) -> Result<(), Error> {
+        if *derive_key(current, &self.salt, self.params)? != *self.key {
+            return Err(Error::Invalid("הסיסמה הנוכחית שגויה"));
+        }
+        check_password(new)?;
+
+        let mut salt = [0u8; SALT_LEN];
+        getrandom::getrandom(&mut salt).map_err(|_| Error::Crypto)?;
+        let key = derive_key(new, &salt, self.params)?;
+
+        let old_salt = std::mem::replace(&mut self.salt, salt);
+        let old_key = std::mem::replace(&mut self.key, key);
+        let written = self.write(&self.chat);
+        if written.is_err() {
+            self.salt = old_salt;
+            self.key = old_key;
+        }
+        written
+    }
+
     /// Memory is updated only after the file was written successfully.
     fn change(&mut self, apply: impl FnOnce(&mut Chat) -> Result<(), Error>) -> Result<(), Error> {
         let mut next = self.chat.clone();
@@ -316,6 +347,28 @@ fn find(chat: &Chat, id: u64) -> Result<usize, Error> {
         .iter()
         .position(|m| m.id == id)
         .ok_or(Error::NotFound)
+}
+
+/// The users choose the length. Only an empty password is refused.
+fn check_password(password: &str) -> Result<(), Error> {
+    if password.is_empty() {
+        return Err(Error::Invalid("יש להזין סיסמה"));
+    }
+    Ok(())
+}
+
+fn clean_names(names: [String; 2]) -> Result<[String; 2], Error> {
+    let names = names.map(|n| n.trim().to_string());
+    if names
+        .iter()
+        .any(|n| n.is_empty() || n.chars().count() > MAX_NAME_CHARS)
+    {
+        return Err(Error::Invalid("יש להזין שני שמות, עד 20 תווים כל אחד"));
+    }
+    if names[0] == names[1] {
+        return Err(Error::Invalid("שני השמות חייבים להיות שונים"));
+    }
+    Ok(names)
 }
 
 fn clean_text(text: &str) -> Result<String, Error> {

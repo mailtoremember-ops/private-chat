@@ -13,6 +13,7 @@
   --muted: #5f6368;
   --line: #dcdcdc;
   --danger: #a4221c;
+  --accent: #1F4E79;
   --writer: var(--color-0);
 }
 body[data-writer="1"] { --writer: var(--color-1); }
@@ -41,7 +42,7 @@ input[type="text"], input[type="password"], textarea {
   background: #fff;
 }
 
-.primary { border: 0; padding: 9px 22px; background: var(--color-0); color: #fff; font-weight: 700; }
+.primary { border: 0; padding: 9px 22px; background: var(--accent); color: #fff; font-weight: 700; }
 .primary.danger { background: var(--danger); }
 .plain { border: 1px solid #b9b9b9; padding: 6px 16px; background: #fff; }
 .error { color: var(--danger); margin: 0; }
@@ -119,10 +120,24 @@ footer { border-top: 8px solid var(--writer); padding: 8px 16px 14px; display: f
 #context { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; background: #f1f1ef; border-radius: 8px; padding: 4px 10px; }
 #context-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #composer { display: flex; gap: 8px; align-items: stretch; }
-#text { flex: 1; resize: none; }
+#text { flex: 1; resize: none; max-height: 160px; }
 #send { background: var(--writer); }
 
 dialog { border: 1px solid var(--line); border-radius: 12px; padding: 20px; max-width: 320px; }
 dialog::backdrop { background: rgba(0, 0, 0, .4); }
 dialog p { margin-top: 0; }
 .actions { display: flex; gap: 8px; }
+
+#settings { width: min(400px, 92vw); max-width: none; max-height: 90vh; overflow-y: auto; }
+#settings h2 { margin: 0 0 8px; font-size: 1.2rem; }
+#settings h3 { margin: 0; font-size: 1rem; }
+#settings form { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+#settings label { display: flex; flex-direction: column; gap: 4px; }
+#settings p { margin: 0; }
+.hint { color: var(--muted); font-size: .85rem; }
+.done { color: #2E6B3A; }
+.done:empty { display: none; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch { width: 30px; height: 30px; padding: 0; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+.swatch:disabled { opacity: .2; }

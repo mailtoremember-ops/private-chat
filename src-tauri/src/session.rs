@@ -17,6 +17,7 @@ const LOCKED: &str = "LOCKED";
 #[derive(serde::Serialize)]
 pub struct ChatView {
     names: [String; 2],
+    colors: [u8; 2],
     messages: Vec<Message>,
 }
 
@@ -24,6 +25,7 @@ impl ChatView {
     fn of(vault: &Vault) -> Self {
         ChatView {
             names: vault.chat().names.clone(),
+            colors: vault.chat().colors,
             messages: vault.chat().messages.clone(),
         }
     }

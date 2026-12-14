@@ -12,7 +12,20 @@ const ICONS = {
   delete: "M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 11v5 M14 11v5",
 };
 
-let chat = null; // { names, messages }
+// Order matters: the file stores the index. Keep COLOR_COUNT in Rust in step.
+const COLORS = [
+  { label: "כחול", main: "#1F4E79", bubble: "#DCE8F5" },
+  { label: "כתום", main: "#9C4A1A", bubble: "#F8E3D3" },
+  { label: "ירוק", main: "#2E6B3A", bubble: "#DDEFDF" },
+  { label: "סגול", main: "#5B3A8C", bubble: "#EAE2F6" },
+  { label: "בורדו", main: "#8C2D3F", bubble: "#F6DEE2" },
+  { label: "טורקיז", main: "#12666B", bubble: "#D8EEEF" },
+  { label: "חום", main: "#6B4F2A", bubble: "#EFE6D8" },
+  { label: "אפור", main: "#44505C", bubble: "#E3E7EB" },
+];
+
+let chat = null; // { names, colors, messages }
+let pickedColors = [0, 1]; // selection inside the settings window
 let writer = 0;
 let replyTo = null;
 let editing = null;
@@ -87,12 +100,21 @@ submitGate($("login-form"), () => call("unlock", { password: $("password").value
 function openChat(view) {
   chat = view;
   show("chat");
-  document.querySelectorAll(".writer").forEach((button) => {
-    button.textContent = chat.names[Number(button.dataset.sender)];
-  });
+  applyProfile();
   setWriter(0);
   render(true);
   $("text").focus();
+}
+
+function applyProfile() {
+  chat.colors.forEach((index, sender) => {
+    const style = document.documentElement.style;
+    style.setProperty(`--color-${sender}`, COLORS[index].main);
+    style.setProperty(`--bubble-${sender}`, COLORS[index].bubble);
+  });
+  document.querySelectorAll(".writer").forEach((button) => {
+    button.textContent = chat.names[Number(button.dataset.sender)];
+  });
 }
 
 function setWriter(sender) {
@@ -200,6 +222,7 @@ function updateContext() {
 
 function startReply(message) {
   if (editing !== null) $("text").value = "";
+  resizeText();
   editing = null;
   replyTo = message.id;
   updateContext();
@@ -210,12 +233,14 @@ function startEdit(message) {
   replyTo = null;
   editing = message.id;
   $("text").value = message.text;
+  resizeText();
   updateContext();
   $("text").focus();
 }
 
 function cancelContext() {
   if (editing !== null) $("text").value = "";
+  resizeText();
   editing = null;
   replyTo = null;
   updateContext();
@@ -233,6 +258,7 @@ async function submitMessage() {
       ? await call("edit_message", { id: editing, text })
       : await call("send_message", { sender: writer, text, replyTo });
     $("text").value = "";
+    resizeText();
     editing = null;
     replyTo = null;
     updateContext();
@@ -281,9 +307,17 @@ $("composer").addEventListener("submit", (event) => {
   submitMessage();
 });
 
-// Enter sends, Shift+Enter adds a line.
+// The box grows with the text, up to the max-height in the CSS.
+function resizeText() {
+  const box = $("text");
+  box.style.height = "auto";
+  if (box.value) box.style.height = `${box.scrollHeight + 2}px`;
+}
+$("text").addEventListener("input", resizeText);
+
+// Enter adds a line; Ctrl+Enter or the button sends.
 $("text").addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+  if (event.key === "Enter" && event.ctrlKey) {
     event.preventDefault();
     submitMessage();
   } else if (event.key === "Escape") {
@@ -293,6 +327,86 @@ $("text").addEventListener("keydown", (event) => {
 
 $("context-cancel").addEventListener("click", cancelContext);
 $("lock-button").addEventListener("click", lockChat);
+
+// ---------- Settings ----------
+
+function renderSwatches() {
+  document.querySelectorAll(".swatches").forEach((group) => {
+    const sender = Number(group.dataset.sender);
+    group.replaceChildren(...COLORS.map((color, index) => {
+      const button = element("button", "swatch");
+      button.type = "button";
+      button.title = color.label;
+      button.setAttribute("aria-label", color.label);
+      button.setAttribute("aria-pressed", String(pickedColors[sender] === index));
+      button.disabled = pickedColors[1 - sender] === index;
+      button.style.background = color.main;
+      button.addEventListener("click", () => {
+        pickedColors[sender] = index;
+        renderSwatches();
+      });
+      return button;
+    }));
+  });
+}
+
+function clearMessages() {
+  $("settings").querySelectorAll(".error, .done").forEach((node) => {
+    node.textContent = "";
+  });
+}
+
+$("settings-button").addEventListener("click", () => {
+  clearMessages();
+  $("password-form").reset();
+  $("set-name-0").value = chat.names[0];
+  $("set-name-1").value = chat.names[1];
+  pickedColors = [...chat.colors];
+  renderSwatches();
+  $("settings").showModal();
+});
+
+// Typed passwords are not kept in the hidden window.
+$("settings").addEventListener("close", () => $("password-form").reset());
+$("settings-close").addEventListener("click", () => $("settings").close());
+
+function submitSettings(form, done, action) {
+  const button = form.querySelector('button[type="submit"]');
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearMessages();
+    button.disabled = true;
+    try {
+      chat = await action();
+      applyProfile();
+      updateContext();
+      render(false);
+      form.querySelector(".done").textContent = done;
+    } catch (error) {
+      form.querySelector(".error").textContent = String(error);
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+submitSettings($("profile-form"), "נשמר", () => call("set_profile", {
+  names: [$("set-name-0").value, $("set-name-1").value],
+  colors: pickedColors,
+}));
+
+submitSettings($("password-form"), "הסיסמה הוחלפה", async () => {
+  const newPassword = $("next-password").value;
+  if (newPassword !== $("next-confirm").value) {
+    throw "הסיסמאות החדשות אינן זהות";
+  }
+  const view = await call("change_password", {
+    current: $("current-password").value,
+    newPassword,
+  });
+  $("password-form").reset();
+  return view;
+});
 
 // ---------- Inactivity, startup ----------
 

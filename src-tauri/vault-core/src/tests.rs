@@ -118,7 +118,7 @@ fn every_write_uses_a_new_nonce() {
 fn invalid_input_is_rejected_and_existing_file_is_kept() {
     let dir = TempDir::new("invalid");
     let create = |password: &str, n: [String; 2]| Vault::create_with(&dir.file(), password, n, fast());
-    assert!(create("short", names()).is_err());
+    assert!(create("", names()).is_err());
     assert!(create(PASSWORD, ["דוד".into(), " ".into()]).is_err());
     assert!(create(PASSWORD, ["דוד".into(), "דוד".into()]).is_err());
 
@@ -130,4 +130,48 @@ fn invalid_input_is_rejected_and_existing_file_is_kept() {
     assert!(vault.edit(99, "א").is_err());
     assert!(vault.delete(99).is_err());
     assert!(vault.chat().messages.is_empty());
+}
+
+#[test]
+fn names_and_colors_can_be_changed() {
+    let dir = TempDir::new("profile");
+    let mut vault = new_vault(&dir);
+    assert_eq!(vault.chat().colors, [0, 1]);
+    vault.set_profile([" אבא ".into(), "אמא".into()], [2, 3]).unwrap();
+    assert!(vault.set_profile(names(), [4, 4]).is_err());
+    assert!(vault.set_profile(names(), [0, COLOR_COUNT]).is_err());
+    assert!(vault.set_profile(["א".into(), "א".into()], [0, 1]).is_err());
+
+    let vault = Vault::open(&dir.file(), PASSWORD).unwrap();
+    assert_eq!(vault.chat().names, ["אבא".to_string(), "אמא".to_string()]);
+    assert_eq!(vault.chat().colors, [2, 3]);
+}
+
+#[test]
+fn password_can_be_changed() {
+    let dir = TempDir::new("change-password");
+    let mut vault = new_vault(&dir);
+    vault.send(0, "א", None).unwrap();
+    assert!(vault.change_password("wrong-password", "new-password-1").is_err());
+    assert!(vault.change_password(PASSWORD, "").is_err());
+    vault.change_password(PASSWORD, "new-password-1").unwrap();
+    vault.send(0, "ב", None).unwrap();
+
+    assert!(Vault::open(&dir.file(), PASSWORD).is_err());
+    let vault = Vault::open(&dir.file(), "new-password-1").unwrap();
+    assert_eq!(vault.chat().messages.len(), 2);
+}
+
+#[test]
+fn files_from_version_1_0_still_load() {
+    let json = r#"{"names":["a","b"],"messages":[],"nextId":1}"#;
+    let chat: Chat = serde_json::from_str(json).unwrap();
+    assert_eq!(chat.colors, [0, 1]);
+}
+
+#[test]
+fn a_one_character_password_is_allowed() {
+    let dir = TempDir::new("short-password");
+    Vault::create_with(&dir.file(), "1", names(), fast()).unwrap();
+    assert!(Vault::open(&dir.file(), "1").is_ok());
 }
