@@ -136,7 +136,7 @@ footer { border-top: 2px solid var(--writer); padding: 10px 16px 14px; display: 
 #context { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; background: #f1f1ef; border-radius: 8px; padding: 4px 10px; }
 #context-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #composer { display: flex; gap: 8px; align-items: flex-end; }
-#text { flex: 1; resize: none; max-height: 160px; min-height: 44px; padding: 10px 16px; line-height: 1.4; border-radius: 22px; caret-color: var(--writer); }
+#text { flex: 1; resize: none; max-height: 10rem; min-height: 44px; padding: 10px 16px; line-height: 1.4; border-radius: 22px; caret-color: var(--writer); }
 #text::placeholder { color: var(--writer); opacity: .7; }
 #text:focus-visible { outline: none; border-color: var(--writer); box-shadow: 0 0 0 1px var(--writer); }
 #send { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--writer); color: #fff; }
@@ -153,9 +153,12 @@ dialog p { margin-top: 0; }
 #settings { width: min(400px, 92vw); max-width: none; max-height: 90vh; overflow-y: auto; }
 #settings h2 { margin: 0 0 8px; font-size: 1.2rem; }
 #settings h3 { margin: 0; font-size: 1rem; }
-#settings form { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+#settings form, #settings .section { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
 #settings label { display: flex; flex-direction: column; gap: 4px; }
 #settings p { margin: 0; }
+#font-sizes { display: flex; flex-wrap: wrap; gap: 6px; }
+#font-sizes button { padding: 5px 12px; }
+#font-sizes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .hint { color: var(--muted); font-size: .85rem; }
 .done { color: #2E6B3A; }
 .done:empty { display: none; }

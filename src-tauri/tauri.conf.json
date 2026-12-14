@@ -33,6 +33,7 @@
     "windows": [
       {
         "title": "שיחה פרטית",
+        "visible": false,
         "width": 560,
         "height": 760,
         "minWidth": 420,

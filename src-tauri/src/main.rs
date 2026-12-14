@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod session;
+mod window_state;
 
 use std::fs;
 
@@ -109,6 +110,10 @@ fn main() {
             fs::create_dir_all(&dir)?;
             app.manage(AppState::new(dir)?);
 
+            if let Some(window) = app.get_window("main") {
+                window_state::restore(&window);
+            }
+
             // The timer lives in Rust: webview timers slow down when minimized.
             let handle = app.handle();
             std::thread::spawn(move || loop {
@@ -118,6 +123,11 @@ fn main() {
                 }
             });
             Ok(())
+        })
+        .on_window_event(|event| {
+            if let tauri::WindowEvent::CloseRequested { .. } = event.event() {
+                window_state::save(event.window());
+            }
         })
         .invoke_handler(tauri::generate_handler![
             status,

@@ -347,6 +347,41 @@ document.addEventListener("keydown", (event) => {
 $("context-cancel").addEventListener("click", cancelContext);
 $("lock-button").addEventListener("click", lockChat);
 
+// ---------- Font size ----------
+
+// A display preference, not a secret: kept outside the encrypted file.
+const FONT_KEY = "font-size";
+
+function setFontSize(size) {
+  const buttons = [...document.querySelectorAll("#font-sizes button")];
+  // An unknown or missing value falls back to the regular size.
+  if (!buttons.some((button) => Number(button.dataset.size) === size)) size = 16;
+  // All text sizes in the CSS are relative to the root.
+  document.documentElement.style.fontSize = `${size}px`;
+  buttons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.size) === size));
+  });
+}
+
+document.querySelectorAll("#font-sizes button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const size = Number(button.dataset.size);
+    setFontSize(size);
+    resizeText();
+    try {
+      localStorage.setItem(FONT_KEY, String(size));
+    } catch {
+      // Without storage the choice lasts until the next lock.
+    }
+  });
+});
+
+try {
+  setFontSize(Number(localStorage.getItem(FONT_KEY)));
+} catch {
+  setFontSize(16);
+}
+
 // ---------- Settings ----------
 
 function renderSwatches() {
