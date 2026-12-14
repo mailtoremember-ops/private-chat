@@ -185,15 +185,17 @@ function render(scrollToEnd) {
     const text = element("div", "text", message.text);
     text.dir = "auto";
 
+    // The action icons float beside the bubble and appear on hover/focus.
     const meta = element("div", "meta");
-    if (message.edited) meta.append(element("span", "edited", "נערך"));
     meta.append(
       iconButton("reply", "תגובה", () => startReply(message)),
       iconButton("edit", "עריכה", () => startEdit(message)),
       iconButton("delete", "מחיקה", () => askDelete(message.id)),
     );
 
-    bubble.append(text, meta);
+    bubble.append(text);
+    if (message.edited) bubble.append(element("div", "edited", "נערך"));
+    bubble.append(meta);
     item.append(element("div", "name", chat.names[message.sender]), bubble);
     list.append(item);
   }
@@ -206,16 +208,23 @@ function updateContext() {
   // While editing, the colors follow the author of the edited message.
   const edited = chat.messages.find((m) => m.id === editing);
   document.body.dataset.writer = String(edited ? edited.sender : writer);
-  $("writer-label").textContent = edited
-    ? `עריכת הודעה של ${chat.names[edited.sender]}`
-    : `כותב: ${chat.names[writer]}`;
-  $("send").textContent = editing === null ? "שלח" : "שמור";
+  const saving = editing !== null;
+  $("text").placeholder = saving
+    ? "ערכו את ההודעה…"
+    : `כתבו הודעה בשם ${chat.names[writer]}…`;
+  const sendLabel = saving ? "שמור" : "שלח";
+  $("send").setAttribute("aria-label", sendLabel);
+  $("send").title = `${sendLabel} (Ctrl+Enter)`;
+  $("send").querySelector(".icon-send").toggleAttribute("hidden", saving);
+  $("send").querySelector(".icon-save").toggleAttribute("hidden", !saving);
 
   const id = editing ?? replyTo;
   const message = chat.messages.find((m) => m.id === id);
   $("context").hidden = !message;
   if (message) {
-    const prefix = editing === null ? `תגובה ל${chat.names[message.sender]}: ` : "";
+    const prefix = editing === null
+      ? `תגובה ל${chat.names[message.sender]}: `
+      : `עריכת הודעה של ${chat.names[message.sender]}: `;
     $("context-text").textContent = prefix + message.text;
   }
 }
@@ -322,6 +331,16 @@ $("text").addEventListener("keydown", (event) => {
     submitMessage();
   } else if (event.key === "Escape") {
     cancelContext();
+  }
+});
+
+// Ctrl+Tab switches the writer (not while a message is being edited).
+document.addEventListener("keydown", (event) => {
+  if (event.ctrlKey && event.key === "Tab" && chat && !$("chat").hidden) {
+    event.preventDefault();
+    if (editing !== null || document.querySelector("dialog[open]")) return;
+    setWriter(1 - writer);
+    $("text").focus();
   }
 });
 
